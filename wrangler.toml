@@ -1,0 +1,20 @@
+name = "email-validator-api"
+main = "src/index.ts"
+compatibility_date = "2026-04-11"
+
+# KV namespace for caching DNS results and email validation responses
+# After running `wrangler kv namespace create EMAIL_CACHE`, replace the IDs below
+[[kv_namespaces]]
+binding = "EMAIL_CACHE"
+id = "4ca7645ae867476389dad2b146aa7b6d"
+preview_id = "a7c41cbe80f24f618dfa1eb8572ba03b"
+
+[vars]
+# RAPIDAPI_PROXY_SECRET is stored as a Cloudflare Worker secret (not a plain var).
+# Set it via: wrangler secret put RAPIDAPI_PROXY_SECRET
+# Leave this section empty — the secret is injected at runtime from Cloudflare's secret store.
+
+# Optional: weekly cron to freshen the disposable-domain blocklist in KV.
+# Uncomment once you have created the KV namespace above.
+# [triggers]
+# crons = ["0 3 * * 1"]  # Every Monday 03:00 UTC
