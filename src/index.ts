@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { Env, EmailValidationResponse } from './types.js';
 import { rapidApiAuth } from './middleware.js';
+import { EMAIL_API_LOGO_SVG } from './logo.js';
 import { buildUI } from './ui.js';
 import { validateSyntax } from './validators/syntax.js';
 import { lookupDns } from './validators/dns.js';
@@ -20,6 +21,14 @@ const app = new Hono<{ Bindings: Env }>();
 app.get('/', (c) => {
   const secret = c.env.RAPIDAPI_PROXY_SECRET ?? '';
   return c.html(buildUI(secret));
+});
+
+app.get('/logo.svg', (c) => {
+  return c.body(EMAIL_API_LOGO_SVG, 200, {
+    'Cache-Control': 'public, max-age=86400',
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+  });
 });
 
 /**

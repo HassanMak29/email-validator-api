@@ -74,7 +74,7 @@ export function buildUI(proxySecret: string): string {
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(37,99,235,.28);
     }
-    .logo-wrap svg { display: block; width: 100%; height: 100%; }
+    .logo-wrap img { display: block; width: 100%; height: 100%; }
 
     header h1 {
       font-size: 30px;
@@ -393,21 +393,7 @@ export function buildUI(proxySecret: string): string {
     <!-- ── Header ── -->
     <header>
       <div class="logo-wrap">
-        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%"   stop-color="#3B82F6"/>
-              <stop offset="100%" stop-color="#1E40AF"/>
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="112" fill="url(#lg)"/>
-          <rect x="80" y="176" width="352" height="224" rx="20" fill="white" opacity=".96"/>
-          <path d="M80,176 L256,308 L432,176" fill="none" stroke="#BFDBFE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="80"  y1="400" x2="196" y2="290" stroke="#BFDBFE" stroke-width="4" stroke-linecap="round"/>
-          <line x1="432" y1="400" x2="316" y2="290" stroke="#BFDBFE" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="392" cy="392" r="72" fill="#10B981"/>
-          <path d="M358,392 L381,416 L428,368" fill="none" stroke="white" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img src="/logo.svg" alt="Email and Domain Intelligence logo" width="80" height="80" />
       </div>
       <h1>Email &amp; Domain Intelligence</h1>
       <p class="subtitle">Real-time validation · MX lookup · Disposable detection · Quality scoring</p>
