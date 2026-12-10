@@ -1,5 +1,5 @@
-import { FREE_PROVIDERS } from '../data/freeProviders.js';
-import type { FreeProviderResult } from '../types.js';
+import { FREE_PROVIDERS } from "../data/freeProviders.js";
+import type { FreeProviderResult } from "../types.js";
 
 /**
  * Returns whether the domain belongs to a known free email provider, and if

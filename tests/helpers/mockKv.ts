@@ -9,14 +9,17 @@ export class MockKV {
   private store = new Map<string, { value: string; expiresAt?: number }>();
 
   /** Simulate KVNamespace.get — returns null when key is absent or expired. */
-  async get(key: string, type?: string): Promise<string | Record<string, unknown> | null> {
+  async get(
+    key: string,
+    type?: string,
+  ): Promise<string | Record<string, unknown> | null> {
     const entry = this.store.get(key);
     if (!entry) return null;
     if (entry.expiresAt !== undefined && Date.now() > entry.expiresAt) {
       this.store.delete(key);
       return null;
     }
-    if (type === 'json') {
+    if (type === "json") {
       return JSON.parse(entry.value) as Record<string, unknown>;
     }
     return entry.value;
@@ -65,10 +68,13 @@ export class MockKV {
  * Build a minimal Cloudflare Worker Env object suitable for tests.
  * Pass an optional pre-existing MockKV; otherwise a fresh one is created.
  */
-export function makeEnv(kv?: MockKV): { EMAIL_CACHE: KVNamespace; RAPIDAPI_PROXY_SECRET: string } {
+export function makeEnv(kv?: MockKV): {
+  EMAIL_CACHE: KVNamespace;
+  RAPIDAPI_PROXY_SECRET: string;
+} {
   const store = kv ?? new MockKV();
   return {
     EMAIL_CACHE: store.asKV(),
-    RAPIDAPI_PROXY_SECRET: '',
+    RAPIDAPI_PROXY_SECRET: "",
   };
 }

@@ -1,4 +1,4 @@
-import { ROLE_PREFIXES } from '../data/rolePrefixes.js';
+import { ROLE_PREFIXES } from "../data/rolePrefixes.js";
 
 /**
  * Returns true when the local part of an email address is a well-known

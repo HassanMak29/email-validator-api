@@ -1,4 +1,4 @@
-import { POPULAR_DOMAINS_FOR_TYPO } from '../data/freeProviders.js';
+import { POPULAR_DOMAINS_FOR_TYPO } from "../data/freeProviders.js";
 
 /**
  * Compute the Levenshtein edit distance between two strings.
@@ -17,9 +17,9 @@ function levenshtein(a: string, b: string): number {
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       curr[j] = Math.min(
-        curr[j - 1] + 1,      // insertion
-        prev[j] + 1,          // deletion
-        prev[j - 1] + cost,   // substitution
+        curr[j - 1] + 1, // insertion
+        prev[j] + 1, // deletion
+        prev[j - 1] + cost, // substitution
       );
     }
     [prev, curr] = [curr, prev];
@@ -36,7 +36,7 @@ function levenshtein(a: string, b: string): number {
  * Exact matches are skipped (already correct).
  */
 export function getSuggestion(email: string): string | null {
-  const atIndex = email.lastIndexOf('@');
+  const atIndex = email.lastIndexOf("@");
   if (atIndex === -1) return null;
 
   const localPart = email.substring(0, atIndex).toLowerCase();

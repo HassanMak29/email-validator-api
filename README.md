@@ -18,11 +18,11 @@ Built on Cloudflare Workers with Hono. Public listing: https://rapidapi.com/Hass
 
 ## Endpoints
 
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/validate?email=<address>` | Run the full validation pipeline |
-| GET | `/health` | Public health check |
-| GET | `/` | Browser tester UI for manual checks |
+| Method | Path                        | Description                         |
+| ------ | --------------------------- | ----------------------------------- |
+| GET    | `/validate?email=<address>` | Run the full validation pipeline    |
+| GET    | `/health`                   | Public health check                 |
+| GET    | `/`                         | Browser tester UI for manual checks |
 
 ## Example Response
 
@@ -87,12 +87,21 @@ curl "https://email-validator-api.hassanmakhloufi.workers.dev/health" | jq
 
 ## Local Development
 
+Requires Node.js 22.12+ (Hono 5 and Wrangler 4.173 need a modern Node runtime).
+
 ```bash
 npm install
 npm run dev
 ```
 
 Local `wrangler dev` works without auth when `RAPIDAPI_PROXY_SECRET` is unset or empty.
+
+Formatting is enforced with Prettier via a Husky pre-commit hook:
+
+```bash
+npm run format        # write formatting fixes
+npm run format:check  # verify without writing
+```
 
 ## Testing
 

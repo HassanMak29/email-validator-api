@@ -1,7 +1,7 @@
-import type { DnsJsonResponse, DnsResult, MxRecord } from '../types.js';
+import type { DnsJsonResponse, DnsResult, MxRecord } from "../types.js";
 
-const DOH_BASE = 'https://cloudflare-dns.com/dns-query';
-const DOH_HEADERS = { Accept: 'application/dns-json' };
+const DOH_BASE = "https://cloudflare-dns.com/dns-query";
+const DOH_HEADERS = { Accept: "application/dns-json" };
 
 /** 5-second abort signal for each individual DNS fetch. */
 const dnsSignal = () => AbortSignal.timeout(5_000);
@@ -10,7 +10,10 @@ const dnsSignal = () => AbortSignal.timeout(5_000);
  * Fetch a DNS record type for a given name using Cloudflare's DoH JSON API.
  * Returns null on network error or non-200 HTTP response.
  */
-async function fetchDns(name: string, type: string): Promise<DnsJsonResponse | null> {
+async function fetchDns(
+  name: string,
+  type: string,
+): Promise<DnsJsonResponse | null> {
   const url = `${DOH_BASE}?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`;
   try {
     const res = await fetch(url, { headers: DOH_HEADERS, signal: dnsSignal() });
@@ -32,9 +35,9 @@ async function fetchDns(name: string, type: string): Promise<DnsJsonResponse | n
  */
 export async function lookupDns(domain: string): Promise<DnsResult> {
   const [mxData, txtData, dmarcData] = await Promise.all([
-    fetchDns(domain, 'MX'),
-    fetchDns(domain, 'TXT'),
-    fetchDns(`_dmarc.${domain}`, 'TXT'),
+    fetchDns(domain, "MX"),
+    fetchDns(domain, "TXT"),
+    fetchDns(`_dmarc.${domain}`, "TXT"),
   ]);
 
   // ── MX records ───────────────────────────────────────────────────────────────
@@ -43,11 +46,13 @@ export async function lookupDns(domain: string): Promise<DnsResult> {
     for (const answer of mxData.Answer) {
       // Type 15 = MX.  Data format: "<priority> <exchange>"
       if (answer.type === 15) {
-        const spaceIdx = answer.data.indexOf(' ');
+        const spaceIdx = answer.data.indexOf(" ");
         if (spaceIdx !== -1) {
           const priority = parseInt(answer.data.substring(0, spaceIdx), 10);
           // Strip trailing dot that DoH responses include on FQDN values.
-          const exchange = answer.data.substring(spaceIdx + 1).replace(/\.$/, '');
+          const exchange = answer.data
+            .substring(spaceIdx + 1)
+            .replace(/\.$/, "");
           if (!isNaN(priority) && exchange.length > 0) {
             mx_records.push({ priority, exchange });
           }
@@ -62,7 +67,7 @@ export async function lookupDns(domain: string): Promise<DnsResult> {
   if (txtData && txtData.Status === 0 && Array.isArray(txtData.Answer)) {
     has_spf = txtData.Answer.some(
       // Type 16 = TXT.  Data may be double-quoted by Cloudflare DoH.
-      (a) => a.type === 16 && a.data.replace(/^"|"$/g, '').startsWith('v=spf1'),
+      (a) => a.type === 16 && a.data.replace(/^"|"$/g, "").startsWith("v=spf1"),
     );
   }
 
@@ -70,7 +75,8 @@ export async function lookupDns(domain: string): Promise<DnsResult> {
   let has_dmarc = false;
   if (dmarcData && dmarcData.Status === 0 && Array.isArray(dmarcData.Answer)) {
     has_dmarc = dmarcData.Answer.some(
-      (a) => a.type === 16 && a.data.replace(/^"|"$/g, '').startsWith('v=DMARC1'),
+      (a) =>
+        a.type === 16 && a.data.replace(/^"|"$/g, "").startsWith("v=DMARC1"),
     );
   }
 

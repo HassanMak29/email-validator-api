@@ -1,4 +1,4 @@
-import type { SyntaxResult } from '../types.js';
+import type { SyntaxResult } from "../types.js";
 
 /**
  * Valid characters in the local part (unquoted) per RFC 5321 § 4.1.2.
@@ -34,17 +34,17 @@ const TLD_RE = /^[a-zA-Z]{2,}$/;
 export function validateSyntax(email: string): SyntaxResult {
   // ── 1. Total length ─────────────────────────────────────────────────────────
   if (email.length > 254) {
-    return { valid: false, error: 'Email address exceeds 254 characters' };
+    return { valid: false, error: "Email address exceeds 254 characters" };
   }
 
   // ── 2. @ symbol ─────────────────────────────────────────────────────────────
-  const atIndex = email.indexOf('@');
+  const atIndex = email.indexOf("@");
   if (atIndex === -1) {
-    return { valid: false, error: 'Missing @ symbol' };
+    return { valid: false, error: "Missing @ symbol" };
   }
   // Disallow multiple @ signs (could indicate header injection attempts)
-  if (email.indexOf('@', atIndex + 1) !== -1) {
-    return { valid: false, error: 'Multiple @ symbols are not allowed' };
+  if (email.indexOf("@", atIndex + 1) !== -1) {
+    return { valid: false, error: "Multiple @ symbols are not allowed" };
   }
 
   const localPart = email.substring(0, atIndex);
@@ -52,49 +52,49 @@ export function validateSyntax(email: string): SyntaxResult {
 
   // ── 3. Local-part length ─────────────────────────────────────────────────────
   if (localPart.length === 0) {
-    return { valid: false, error: 'Local part is empty' };
+    return { valid: false, error: "Local part is empty" };
   }
   if (localPart.length > 64) {
-    return { valid: false, error: 'Local part exceeds 64 characters' };
+    return { valid: false, error: "Local part exceeds 64 characters" };
   }
 
   // ── 4. No leading / trailing / consecutive dots in local part ────────────────
-  if (localPart.startsWith('.') || localPart.endsWith('.')) {
-    return { valid: false, error: 'Local part has a leading or trailing dot' };
+  if (localPart.startsWith(".") || localPart.endsWith(".")) {
+    return { valid: false, error: "Local part has a leading or trailing dot" };
   }
-  if (localPart.includes('..')) {
-    return { valid: false, error: 'Local part contains consecutive dots' };
+  if (localPart.includes("..")) {
+    return { valid: false, error: "Local part contains consecutive dots" };
   }
 
   // ── 5. Local-part character set ──────────────────────────────────────────────
   if (!LOCAL_CHARS_RE.test(localPart)) {
-    return { valid: false, error: 'Local part contains invalid characters' };
+    return { valid: false, error: "Local part contains invalid characters" };
   }
 
   // ── 6. Domain non-empty, length, has dot ─────────────────────────────────────
   if (domain.length === 0) {
-    return { valid: false, error: 'Domain part is empty' };
+    return { valid: false, error: "Domain part is empty" };
   }
   if (domain.length > 255) {
-    return { valid: false, error: 'Domain part exceeds 255 characters' };
+    return { valid: false, error: "Domain part exceeds 255 characters" };
   }
-  if (!domain.includes('.')) {
-    return { valid: false, error: 'Domain has no dot — a TLD is required' };
+  if (!domain.includes(".")) {
+    return { valid: false, error: "Domain has no dot — a TLD is required" };
   }
 
   // ── 7. No leading / trailing / consecutive dots in domain ────────────────────
-  if (domain.startsWith('.') || domain.endsWith('.')) {
-    return { valid: false, error: 'Domain has a leading or trailing dot' };
+  if (domain.startsWith(".") || domain.endsWith(".")) {
+    return { valid: false, error: "Domain has a leading or trailing dot" };
   }
-  if (domain.includes('..')) {
-    return { valid: false, error: 'Domain contains consecutive dots' };
+  if (domain.includes("..")) {
+    return { valid: false, error: "Domain contains consecutive dots" };
   }
 
   // ── 8. Validate each label ───────────────────────────────────────────────────
-  const labels = domain.split('.');
+  const labels = domain.split(".");
   for (const label of labels) {
     if (label.length === 0) {
-      return { valid: false, error: 'Domain contains an empty label' };
+      return { valid: false, error: "Domain contains an empty label" };
     }
     if (label.length > 63) {
       return {
@@ -113,7 +113,10 @@ export function validateSyntax(email: string): SyntaxResult {
   // ── 9. TLD ───────────────────────────────────────────────────────────────────
   const tld = labels[labels.length - 1];
   if (!TLD_RE.test(tld)) {
-    return { valid: false, error: `TLD "${tld}" must contain only letters (minimum 2)` };
+    return {
+      valid: false,
+      error: `TLD "${tld}" must contain only letters (minimum 2)`,
+    };
   }
 
   return { valid: true };

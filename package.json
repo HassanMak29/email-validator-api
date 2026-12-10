@@ -9,15 +9,27 @@
     "cf-typegen": "wrangler types",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke": "bash smoke-test.sh"
+    "smoke": "bash smoke-test.sh",
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
-    "hono": "^4.7.7"
+    "hono": "^5.0.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260408.0",
-    "typescript": "^5.7.3",
-    "vitest": "^4.1.4",
-    "wrangler": "^4.10.0"
-  }
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,md,css,html,yaml,yml}": [
+      "prettier --write"
+    ]
+  },
+  "type": "module"
 }

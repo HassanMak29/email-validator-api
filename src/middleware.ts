@@ -1,5 +1,5 @@
-import type { MiddlewareHandler } from 'hono';
-import type { Env } from './types.js';
+import type { MiddlewareHandler } from "hono";
+import type { Env } from "./types.js";
 
 /**
  * RapidAPI proxy-secret verification middleware.
@@ -13,13 +13,22 @@ import type { Env } from './types.js';
  * The check is intentionally skipped when the env var is empty so that local
  * `wrangler dev` sessions work without configuration.
  */
-export const rapidApiAuth: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
+export const rapidApiAuth: MiddlewareHandler<{ Bindings: Env }> = async (
+  c,
+  next,
+) => {
   const secret = c.env.RAPIDAPI_PROXY_SECRET;
 
   if (secret) {
-    const provided = c.req.header('X-RapidAPI-Proxy-Secret');
+    const provided = c.req.header("X-RapidAPI-Proxy-Secret");
     if (!provided || provided !== secret) {
-      return c.json({ error: 'Unauthorized', message: 'Invalid or missing RapidAPI proxy secret.' }, 401);
+      return c.json(
+        {
+          error: "Unauthorized",
+          message: "Invalid or missing RapidAPI proxy secret.",
+        },
+        401,
+      );
     }
   }
 

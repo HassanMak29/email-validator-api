@@ -1,4 +1,4 @@
-import type { ScoreInputs } from '../types.js';
+import type { ScoreInputs } from "../types.js";
 
 /**
  * Weights assigned to each signal.  They sum to 1.0.
@@ -14,11 +14,11 @@ import type { ScoreInputs } from '../types.js';
  */
 const WEIGHTS = {
   is_mx_valid: 0.35,
-  not_disposable: 0.20,
+  not_disposable: 0.2,
   not_role: 0.15,
-  not_free: 0.10,
-  has_spf: 0.10,
-  has_dmarc: 0.10,
+  not_free: 0.1,
+  has_spf: 0.1,
+  has_dmarc: 0.1,
 } as const;
 
 /**
