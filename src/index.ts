@@ -19,8 +19,7 @@ const app = new Hono<{ Bindings: Env }>();
 // ── Testing UI (no auth — served before the global auth middleware) ────────────
 
 app.get("/", (c) => {
-  const secret = c.env.RAPIDAPI_PROXY_SECRET ?? "";
-  return c.html(buildUI(secret));
+  return c.html(buildUI());
 });
 
 app.get("/logo.svg", (c) => {

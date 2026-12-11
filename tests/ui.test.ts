@@ -11,31 +11,31 @@ import { buildUI } from "../src/ui.js";
 
 describe("buildUI() — return value", () => {
   it("returns a non-empty string", () => {
-    expect(typeof buildUI("")).toBe("string");
-    expect(buildUI("").length).toBeGreaterThan(0);
+    expect(typeof buildUI()).toBe("string");
+    expect(buildUI().length).toBeGreaterThan(0);
   });
 
   it("starts with an HTML doctype declaration", () => {
-    expect(buildUI("").trim().toLowerCase()).toMatch(/^<!doctype html>/);
+    expect(buildUI().trim().toLowerCase()).toMatch(/^<!doctype html>/);
   });
 
   it("contains a <head> section", () => {
-    expect(buildUI("")).toContain("<head>");
+    expect(buildUI()).toContain("<head>");
   });
 
   it("contains a <body> section", () => {
-    expect(buildUI("")).toContain("<body>");
+    expect(buildUI()).toContain("<body>");
   });
 
   it("contains a closing </html> tag", () => {
-    expect(buildUI("")).toContain("</html>");
+    expect(buildUI()).toContain("</html>");
   });
 });
 
 // ── Core UI elements ──────────────────────────────────────────────────────────
 
 describe("buildUI() — UI elements", () => {
-  const html = buildUI("");
+  const html = buildUI();
 
   it("contains the page title", () => {
     expect(html).toContain("Email");
@@ -79,7 +79,7 @@ describe("buildUI() — UI elements", () => {
 // ── External links ────────────────────────────────────────────────────────────
 
 describe("buildUI() — links", () => {
-  const html = buildUI("");
+  const html = buildUI();
 
   it("links to the RapidAPI listing", () => {
     expect(html).toContain("rapidapi.com");
@@ -89,14 +89,14 @@ describe("buildUI() — links", () => {
 // ── Feature labels ────────────────────────────────────────────────────────────
 
 describe("buildUI() — feature coverage labels", () => {
-  const html = buildUI("").toLowerCase();
+  const html = buildUI().toLowerCase();
 
   it("mentions syntax / format validation", () => {
     expect(html).toMatch(/syntax|format/);
   });
 
   it("mentions MX lookup", () => {
-    expect(buildUI("")).toContain("MX");
+    expect(buildUI()).toContain("MX");
   });
 
   it("mentions disposable detection", () => {
@@ -108,44 +108,36 @@ describe("buildUI() — feature coverage labels", () => {
   });
 
   it("mentions SPF", () => {
-    expect(buildUI("")).toContain("SPF");
+    expect(buildUI()).toContain("SPF");
   });
 
   it("mentions DMARC", () => {
-    expect(buildUI("")).toContain("DMARC");
+    expect(buildUI()).toContain("DMARC");
   });
 });
 
 // ── Proxy secret injection ────────────────────────────────────────────────────
 
-describe("buildUI() — proxy secret injection", () => {
-  it("embeds an empty string when called with an empty secret", () => {
-    const html = buildUI("");
-    expect(html).toContain("var PROXY_SECRET = '';");
+describe("buildUI() — proxy secret handling", () => {
+  it("never inlines a proxy secret", () => {
+    const html = buildUI();
+    expect(html).not.toContain("var PROXY_SECRET");
+    expect(html).toContain('id="proxy-secret"');
   });
 
-  it("embeds the provided secret literal", () => {
-    const secret = "test-secret-xyz-123";
-    const html = buildUI(secret);
-    expect(html).toContain(`var PROXY_SECRET = '${secret}';`);
+  it("never pre-fills the secret field", () => {
+    expect(buildUI()).not.toMatch(/id="proxy-secret"[^>]*value="[^"]+"/);
   });
 
-  it("embeds the exact secret (not a different value)", () => {
-    const html = buildUI("secret-a");
-    expect(html).not.toContain("secret-b");
-  });
-
-  it("each call with a different secret produces distinct output", () => {
-    const htmlA = buildUI("alpha");
-    const htmlB = buildUI("beta");
-    expect(htmlA).not.toBe(htmlB);
+  it("builds the same output on every call (no secret-dependent rendering)", () => {
+    expect(buildUI()).toBe(buildUI());
   });
 });
 
 // ── Client-side script ────────────────────────────────────────────────────────
 
 describe("buildUI() — inline script", () => {
-  const html = buildUI("");
+  const html = buildUI();
 
   it("contains a <script> tag", () => {
     expect(html).toContain("<script>");

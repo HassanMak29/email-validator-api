@@ -609,21 +609,16 @@ describe("GET / — testing UI", () => {
     expect(text).toContain('id="validate-btn"');
   });
 
-  it("body embeds the proxy secret from env (empty string in test env)", async () => {
-    const res = await GET("/");
-    const text = await res.text();
-    expect(text).toContain("var PROXY_SECRET = '';");
-  });
-
-  it("body embeds the proxy secret when env has a non-empty secret", async () => {
+  it("never embeds the proxy secret in the public page", async () => {
     const customEnv = {
       EMAIL_CACHE: kv.asKV(),
       RAPIDAPI_PROXY_SECRET: "integration-test-secret",
     };
-    const req = new Request("http://localhost/");
-    const res = await appFetch(req, customEnv);
+    const res = await appFetch(new Request("http://localhost/"), customEnv);
     const text = await res.text();
-    expect(text).toContain("var PROXY_SECRET = 'integration-test-secret';");
+    expect(text).not.toContain("integration-test-secret");
+    expect(text).not.toContain("var PROXY_SECRET");
+    expect(text).toContain('id="proxy-secret"');
   });
 
   it("is accessible without an X-RapidAPI-Proxy-Secret header even when secret is configured", async () => {

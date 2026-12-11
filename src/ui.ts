@@ -1,15 +1,12 @@
 /**
  * Testing UI served at GET /.
  *
- * Security note: RAPIDAPI_PROXY_SECRET is embedded here so the demo UI can
- * call /validate directly.  This is intentional — the secret verifies that
- * requests originated through RapidAPI's gateway; it does not protect
- * sensitive user data.  Anyone who discovers the worker URL directly can
- * already bypass RapidAPI's billing system, so the tradeoff is acceptable
- * for a public testing page.
+ * The proxy secret is never inlined: `/` is public, so any value embedded here
+ * would be readable by anyone and would void the gateway check. The page asks
+ * the owner to paste the secret once; it is then kept in localStorage only.
  */
 
-export function buildUI(proxySecret: string): string {
+export function buildUI(): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -422,6 +419,17 @@ export function buildUI(proxySecret: string): string {
           Validate
         </button>
       </div>
+      <details class="secret-panel">
+        <summary>Owner testing — RapidAPI proxy secret</summary>
+        <input
+          id="proxy-secret"
+          type="password"
+          class="email-input"
+          placeholder="X-RapidAPI-Proxy-Secret"
+          autocomplete="off"
+        />
+        <p class="hint">Stored in this browser only. Required when testing the deployed worker directly.</p>
+      </details>
       <div class="examples">
         <span class="examples-label">Try:</span>
         <button class="chip" onclick="tryEmail('john@gmail.com')">john@gmail.com</button>
@@ -517,7 +525,21 @@ export function buildUI(proxySecret: string): string {
 (function () {
   'use strict';
 
-  var PROXY_SECRET = '${proxySecret}';
+  var SECRET_KEY = 'email-validator-api:proxy-secret';
+
+  var secretInput = document.getElementById('proxy-secret');
+
+  function getSecret() {
+    return (secretInput && secretInput.value.trim()) || localStorage.getItem(SECRET_KEY) || '';
+  }
+
+  if (secretInput) {
+    var savedSecret = localStorage.getItem(SECRET_KEY);
+    if (savedSecret) secretInput.value = savedSecret;
+    secretInput.addEventListener('change', function () {
+      localStorage.setItem(SECRET_KEY, secretInput.value.trim());
+    });
+  }
 
   var emailInput   = document.getElementById('email-input');
   var validateBtn  = document.getElementById('validate-btn');
@@ -545,7 +567,7 @@ export function buildUI(proxySecret: string): string {
     hideResults();
 
     fetch('/validate?email=' + encodeURIComponent(email), {
-      headers: { 'X-RapidAPI-Proxy-Secret': PROXY_SECRET }
+      headers: getSecret() ? { 'X-RapidAPI-Proxy-Secret': getSecret() } : {}
     })
     .then(function (res) {
       return res.json().then(function (data) {
